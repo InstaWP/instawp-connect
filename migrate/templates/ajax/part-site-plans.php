@@ -131,6 +131,7 @@ $has_collapsible_plans = false;
             <div>
                 <button type="button"
                         class="instawp-toggle-plans text-primary-900 text-sm font-medium underline cursor-pointer"
+                        aria-expanded="false"
                         data-show-text="<?php esc_attr_e( 'Show all plans', 'instawp-connect' ); ?>"
                         data-hide-text="<?php esc_attr_e( 'Show fewer plans', 'instawp-connect' ); ?>"><?php esc_html_e( 'Show all plans', 'instawp-connect' ); ?></button>
             </div>

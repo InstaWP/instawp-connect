@@ -20,18 +20,26 @@
         const toggle = plans.find('.instawp-toggle-plans');
         const collapsible = plans.find('label.instawp-plan-collapsible');
 
+        // Finish any slide in progress first, so a quick second click acts on settled state.
+        collapsible.stop(true, true);
+
         if (expand) {
             collapsible.filter('.hidden').removeClass('hidden').hide().slideDown(200);
         } else {
-            collapsible.filter(function () {
-                return !$(this).find('input[type="radio"]').is(':checked');
-            }).slideUp(200, function () {
-                $(this).addClass('hidden').css('display', '');
-            });
+            instawpHideUnselectedPlans(collapsible);
         }
 
-        toggle.data('expanded', expand).text(toggle.data(expand ? 'hide-text' : 'show-text'));
+        toggle.data('expanded', expand).attr('aria-expanded', expand ? 'true' : 'false')
+            .text(toggle.data(expand ? 'hide-text' : 'show-text'));
         instawpRefreshStagingPlansToggle(container);
+    }
+
+    let instawpHideUnselectedPlans = (labels) => {
+        labels.not('.hidden').filter(function () {
+            return !$(this).find('input[type="radio"]').is(':checked');
+        }).slideUp(200, function () {
+            $(this).addClass('hidden').css('display', '');
+        });
     }
 
     // The toggle is shown only while some plan other than the selected one can be hidden.
@@ -45,7 +53,14 @@
     }
 
     $(document).on('change', '.instawp-wrap .staging-plans .plan-selector', function () {
-        instawpRefreshStagingPlansToggle($(this).closest('.nav-item-content.create'));
+        const container = $(this).closest('.nav-item-content.create');
+        const plans = container.find('.staging-plans');
+
+        // Collapsed: a plan shown only because it was selected hides again once it is not.
+        if (!plans.find('.instawp-toggle-plans').data('expanded')) {
+            instawpHideUnselectedPlans(plans.find('label.instawp-plan-collapsible'));
+        }
+        instawpRefreshStagingPlansToggle(container);
     });
 
     $(document).on('click', '.instawp-wrap .staging-plans .instawp-toggle-plans', function (e) {
