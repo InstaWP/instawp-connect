@@ -11,6 +11,63 @@
         }
     });
 
+    /**
+     * Staging plan picker: show every plan, or only the featured ones (labels the template marks
+     * .instawp-plan-collapsible). The selected plan stays visible either way.
+     */
+    let instawpToggleStagingPlans = (container, expand) => {
+        const plans = container.find('.staging-plans');
+        const toggle = plans.find('.instawp-toggle-plans');
+        const collapsible = plans.find('label.instawp-plan-collapsible');
+
+        // Finish any slide in progress first, so a quick second click acts on settled state.
+        collapsible.stop(true, true);
+
+        if (expand) {
+            collapsible.filter('.hidden').removeClass('hidden').hide().slideDown(200);
+        } else {
+            instawpHideUnselectedPlans(collapsible);
+        }
+
+        toggle.data('expanded', expand).attr('aria-expanded', expand ? 'true' : 'false')
+            .text(toggle.data(expand ? 'hide-text' : 'show-text'));
+        instawpRefreshStagingPlansToggle(container);
+    }
+
+    let instawpHideUnselectedPlans = (labels) => {
+        labels.not('.hidden').filter(function () {
+            return !$(this).find('input[type="radio"]').is(':checked');
+        }).slideUp(200, function () {
+            $(this).addClass('hidden').css('display', '');
+        });
+    }
+
+    // The toggle is shown only while some plan other than the selected one can be hidden.
+    let instawpRefreshStagingPlansToggle = (container) => {
+        const plans = container.find('.staging-plans');
+        const hideable = plans.find('label.instawp-plan-collapsible').filter(function () {
+            return !$(this).find('input[type="radio"]').is(':checked');
+        });
+
+        plans.find('.instawp-toggle-plans').parent().toggleClass('hidden', hideable.length === 0);
+    }
+
+    $(document).on('change', '.instawp-wrap .staging-plans .plan-selector', function () {
+        const container = $(this).closest('.nav-item-content.create');
+        const plans = container.find('.staging-plans');
+
+        // Collapsed: a plan shown only because it was selected hides again once it is not.
+        if (!plans.find('.instawp-toggle-plans').data('expanded')) {
+            instawpHideUnselectedPlans(plans.find('label.instawp-plan-collapsible'));
+        }
+        instawpRefreshStagingPlansToggle(container);
+    });
+
+    $(document).on('click', '.instawp-wrap .staging-plans .instawp-toggle-plans', function (e) {
+        e.preventDefault();
+        instawpToggleStagingPlans($(this).closest('.nav-item-content.create'), !$(this).data('expanded'));
+    });
+
     let formatBytes = (bytes, decimals = 2) => {
         if (!+bytes) return '0 Bytes'
 
@@ -850,9 +907,19 @@
 
                             if (response.success && response.data && !response.data.is_legacy) {
                                 el_staging_plan_container.removeClass('hidden').html(response.data.content);
-                                const firstEnabledRadio = create_container.find('.staging-plans input[type="radio"]:not(:disabled)').first();
+                                // The plan the API marks default (Plus) when it fits the site, else the first
+                                // plan that does (the API sends Sandbox last).
+                                const enabledPlanRadios = create_container.find('.staging-plans input[type="radio"]:not(:disabled)');
+                                let firstEnabledRadio = enabledPlanRadios.filter('[data-default="1"]').first();
+                                if (!firstEnabledRadio.length) {
+                                    firstEnabledRadio = enabledPlanRadios.first();
+                                }
                                 if (firstEnabledRadio.length) {
                                     firstEnabledRadio.prop('checked', true);
+                                    // A selected plan is never hidden behind "Show all plans".
+                                    if (firstEnabledRadio.closest('label').hasClass('instawp-plan-collapsible')) {
+                                        instawpToggleStagingPlans(create_container, true);
+                                    }
 
                                     if (response.data.has_payment_method) {
                                         el_payment_method_warning.addClass('hidden');

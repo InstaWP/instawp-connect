@@ -15,6 +15,24 @@ $total_size_bytes = ( isset( $total_size ) && is_numeric( $total_size ) && $tota
     : ( ( isset( $total_files_size ) && is_numeric( $total_files_size ) && $total_files_size > 0 ) ? $total_files_size : 0 );
 
 $total_size_mb = $total_size_bytes / (1000 * 1000);
+
+/*
+ * Order and marks come from the API (connects/plans): sort_order (Sandbox last), is_popular
+ * (badge), is_default (pre-selected by scripts.js when it fits the site), is_featured (shown
+ * before "Show all plans"). The API keeps the list itself in priority order for plugin versions
+ * that predate these marks. An API that sends no marks gets the plain list, every plan visible.
+ */
+$site_plans = array_values( $site_plans );
+if ( count( array_filter( array_column( $site_plans, 'sort_order' ), 'is_numeric' ) ) === count( $site_plans ) ) {
+    usort( $site_plans, function ( $a, $b ) {
+        return (int) $a['sort_order'] - (int) $b['sort_order'];
+    } );
+}
+
+$has_featured_plans = ! empty( array_filter( $site_plans, function ( $site_plan ) {
+    return ! empty( $site_plan['is_featured'] );
+} ) );
+$has_collapsible_plans = false;
 ?>
 
 <div class="flex items-start staging-plans">
@@ -59,17 +77,23 @@ $total_size_mb = $total_size_bytes / (1000 * 1000);
              */
             $disk_quota_exceeded = isset( $features_to_show['disk_quota']['value'] ) && $total_size_mb > $features_to_show['disk_quota']['value'];
             $is_plan_disabled = $disk_quota_exceeded;
+            $is_collapsible   = $has_featured_plans && empty( $site_plan['is_featured'] );
+            $has_collapsible_plans = $has_collapsible_plans || $is_collapsible;
             ?>
-            <label class="w-full cursor-pointer relative">
+            <label class="w-full cursor-pointer relative<?php echo $is_collapsible ? ' instawp-plan-collapsible hidden' : ''; ?>">
                 <input type="radio" 
                         name="migrate_settings[plan_id]" 
                         id="staging-plan-<?php echo esc_attr( $key + 1 ); ?>" 
                         value="<?php echo esc_attr( $site_plan['id'] ); ?>" 
                         class="plan-selector peer !hidden" 
+                        <?php echo ! empty( $site_plan['is_default'] ) ? 'data-default="1"' : ''; ?>
                         <?php disabled( $is_plan_disabled, true ); ?> />
                 <div class="border pl-10 pr-4 font-medium rounded-lg flex items-center justify-between w-full cursor-pointer peer-disabled:opacity-50 peer-disabled:cursor-not-allowed peer-checked:border-primary-900 peer-checked:bg-teal-900 peer-checked:bg-opacity-5">
                     <div class="flex items-center gap-2 w-full py-2 cursor-pointer">
                         <span><?php echo esc_html( $site_plan['display_name'] ); ?></span>
+                        <?php if ( ! empty( $site_plan['is_popular'] ) ) { ?>
+                            <span class="bg-primary-900 text-white text-xs font-medium px-2 py-1 rounded-md whitespace-nowrap">&#9733; <?php esc_html_e( 'Most Popular', 'instawp-connect' ); ?></span>
+                        <?php } ?>
                         <?php if ( ! empty( $feature_items ) ) { ?>
                             <span class="text-blue-800 text-xs font-medium bg-blue-50 px-2 py-1 rounded-md truncate"><?php echo esc_html( implode( ', ', $feature_items ) ); ?></span>
                         <?php } ?>
@@ -102,6 +126,15 @@ $total_size_mb = $total_size_bytes / (1000 * 1000);
                 </div>
                 <div class="absolute left-4 top-1/2 transform -translate-y-1/2 w-4 h-4 rounded-full peer-checked:border-primary-900 peer-checked:border-4 border flex items-center justify-center transition-colors bg-white"></div>
             </label>
+        <?php } ?>
+        <?php if ( $has_collapsible_plans ) { ?>
+            <div>
+                <button type="button"
+                        class="instawp-toggle-plans text-primary-900 text-sm font-medium underline cursor-pointer"
+                        aria-expanded="false"
+                        data-show-text="<?php esc_attr_e( 'Show all plans', 'instawp-connect' ); ?>"
+                        data-hide-text="<?php esc_attr_e( 'Show fewer plans', 'instawp-connect' ); ?>"><?php esc_html_e( 'Show all plans', 'instawp-connect' ); ?></button>
+            </div>
         <?php } ?>
     </div>
 </div>
