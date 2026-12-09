@@ -109,11 +109,9 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 == Changelog ==
 
 = 0.1.4.7 - 09 December 2026 =
-- Security: Connecting a site from the InstaWP dashboard now uses a short-lived, single-use code, so your API key no longer travels in the browser address bar.
-- Security: Debug logging now writes to a private log file inside wp-content instead of the public debug.log, and an existing debug.log is moved there.
-- Improved: The Debug Log button on the Developer tab shows the log right in your browser.
-- Improved: Tested up to WordPress 7.2.
-- Improved: The plugin page now introduces InstaWP managed WordPress hosting and lists the external services the plugin uses.
+- Security: Connecting a site from the InstaWP dashboard now uses a short-lived, single-use code.
+- Security: Debug logging now writes to a private log file.
+- Tested: WordPress 7.2.
 
 = 0.1.4.6 - 25 November 2026 =
 - Added: Choose from your InstaWP dashboard who can see and use InstaWP Connect on each site: every administrator, only selected users, or everyone except selected users. New admins follow your choice automatically.
