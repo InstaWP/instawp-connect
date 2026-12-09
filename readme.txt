@@ -2,18 +2,18 @@
 Contributors: instawp
 Tags: clone, migrate, staging, backup, restore
 Requires at least: 5.6
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.0
-Stable tag: 0.1.4.6
+Stable tag: 0.1.4.7
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.en.html
 
-Create a staging WordPress site from production (live site). Ideal for testing updates, version change or re-write. Sync back only the changes.
+1-click staging and migration for any WordPress site, from InstaWP, a managed WordPress hosting provider. Test changes on a copy, not your live site.
 
 == Description ==
-InstaWP Connect is a WordPress staging and migration plugin developed by the InstaWP team. It works as a companion tool for InstaWP - a famous tool for creating WordPress websites to test plugin or theme, product demo creation, client project delivery, and everything that can improve your WordPress workflows.
+InstaWP Connect is the companion plugin for [InstaWP](https://instawp.com/hosting/?utm_source=wordpress-org&utm_medium=directory&utm_campaign=owned-profiles-descriptor&utm_content=instawp-connect-intro), a managed WordPress hosting provider that runs the server, CDN, firewall and backups for each site, with SSH and WP-CLI on every plan.
 
-The aim of this plugin is to speed up your WordPress staging process and complete it in seconds without you putting in any effort.
+Install it on any WordPress site, wherever it is hosted, to create a staging copy in one click. Test plugin, theme and WordPress updates on the copy, then manage the site from your InstaWP dashboard.
 
 Once you activate InstaWP Connect, you can click Create Site and connect your site to your InstaWP account. Once it’s connected, you can select to:
 
@@ -30,50 +30,51 @@ Using this companion plugin, you can connect your existing WordPress sites anywh
 
 - Create full, custom, or quick staging websites in your InstaWP dashboard
 - Auto-login to your Connected sites from InstaWP (https://app.instawp.io/connects)
-- 2-way sync (push from staging to production and production to staging)
-- Check the status of actions performed during 2-way sync
 - Connect and disconnect your WordPress live site
 - Keep all info about your site’s health.
 - Do everything related to Remote Management securely (File Manager, Database Manager, Plugin / Themes Installer) - Beta
 - Utilize dozens of InstaWP features by connecting your site to it.
 
 ## BENEFITS OF USING INSTAWP CONNECT
-- Staging in seconds
-- Zero mess in your hosting account
-- Comes with a FREE Staging Environment
-- Simplified migration and WordPress website backup
-- Connect multiple staging sites to your live site.
+- A staging copy of your live site in minutes, started from WP admin
+- Staging runs on InstaWP, so nothing extra lands in your current hosting account
+- Quick, custom or full staging: you choose what gets copied
+- Every connected site in one InstaWP dashboard
+- Ready to move? Migrating an existing site into InstaWP managed hosting is free
 
 ## WHAT IS INSTAWP?
-InstaWP is an online WordPress development environment to get you started with a new WP site within seconds. It allows you to create WordPress websites for testing, development, and staging in seconds.
+InstaWP is a managed WordPress hosting provider for agencies, freelancers and developers. It runs the infrastructure for each site (server, CDN, web application firewall, automatic SSL and off-site backups) and leaves full control of WordPress itself, with SSH, WP-CLI and Git on every plan. Each site sits on its own plan, priced by the day with no annual contract, and migrating an existing site in is free.
 
-You can get a free account here – [https://app.instawp.io/onboard](https://app.instawp.io/onboard).
+### What you get with InstaWP hosting
+- Server, CDN, firewall, SSL and off-site backups run for you
+- SSH, WP-CLI, Git and SFTP on every plan
+- PHP 7.4 to 8.5, switchable per site
+- Each site isolated with its own Linux user, database and PHP-FPM pool
+- Five regions: US, UK, Germany, Singapore and Australia
+- A $2 sandbox for building or staging, promoted to a live plan with the same URL
+- One dashboard for every client site, with white-label reselling for agencies
 
-### Key features include:
-- Instant site creation
-- Code Editor, DB Editor, and Logs viewer.
-- Magic login to the WP admin panel.
-- Migrate to any hosting provider that hosts your server (e.g., RunCloud, CloudWays, ServerAvatar, Pressable, SpinupWP, and WP Bolt)
-- Access SFTP/SSH (pro).
-- Drag-and-drop plugin installation
-- Bulk theme/plugin installation from WP Repo using slugs
-- Map a custom domain (pro) and host your site with InstaWP.
-- Save your site as a template (snapshot of the site that can be reused).
-- Shared templates for a public sandbox.
-- Invite team members (pro).
-- Git integration and GitHub actions support.
-- Preset configurations.
-- 3rd party services integrations (e.g., Mailchimp, active Campaign, Atarim, etc.)
-- Core Faker
+See plans and what's included: [InstaWP managed WordPress hosting](https://instawp.com/hosting/?utm_source=wordpress-org&utm_medium=directory&utm_campaign=owned-profiles-descriptor&utm_content=instawp-connect-what-is)
 
-### Useful Resources
+### Useful resources
+- [InstaWP managed WordPress hosting](https://instawp.com/hosting/?utm_source=wordpress-org&utm_medium=directory&utm_campaign=owned-profiles-descriptor&utm_content=instawp-connect-resources)
+- [InstaWP documentation](https://docs.instawp.com/)
+- [InstaWP API reference](https://apidocs.instawp.com/)
+- [How to set up a WordPress staging site](https://instawp.com/set-up-wordpress-staging-site/)
 
-- [Visit Website](http://instawp.com/)
-- [Read the InstaWP Documentation](https://docs.instawp.com/)
-- [Know more about our API](https://docs.instawp.com/en/category/api-docs-12yssdo/)
-- Read on How To Setup [WordPress Staging Site](https://instawp.com/set-up-wordpress-staging-site/)
+Need help? Post in this plugin's support forum or email support@instawp.com.
 
-Need support or want to partner with us? Go to our [website](http://instawp.com/) and use the live chat feature. You can also email us at support@instawp.com. We will be happy to assist.
+== External services ==
+
+This plugin connects your site to InstaWP, a managed WordPress hosting provider, and to the WordPress.org API. The InstaWP services below are contacted once you connect the site to your InstaWP account.
+
+- **InstaWP API** (app.instawp.io): connects and disconnects the site, creates and tracks staging sites and migrations, signs you in to the site from the InstaWP dashboard and purges the CDN cache. It receives the site URL, your API key and the details each action needs. Once a day it also receives a heartbeat with the site title and icon, the WordPress, PHP and plugin versions, the active theme, the number of posts, pages and users, and the database and file size.
+- **InstaWP activity log** (api.instawp.io): when activity logging is switched on, it receives a record of changes made on the site (posts, media, users, plugins, themes, menus, widgets and WordPress updates), with the user and role that made each change.
+- **InstaWP inventory** (inventory.instawp.io): during staging and migration, it receives plugin and theme slugs, versions and checksums, so copies InstaWP already holds are not transferred again.
+
+InstaWP [Terms of Service](https://instawp.com/legal/terms/) and [Privacy Policy](https://instawp.com/legal/privacy-policy/).
+
+- **WordPress.org API** (api.wordpress.org): receives plugin and theme slugs to look up their details and checksums. WordPress.org [Privacy Policy](https://wordpress.org/about/privacy/).
 
 == Installation ==
 
@@ -93,10 +94,24 @@ Need support or want to partner with us? Go to our [website](http://instawp.com/
 6. Update API Key and Settings.
 
 == Frequently Asked Questions ==
+= Is InstaWP a hosting provider? =
+Yes. InstaWP is a managed WordPress hosting provider. It runs the server, CDN, firewall and backups for each site, and you keep SSH, WP-CLI and Git on every plan.
+
+= Does my site need to be hosted on InstaWP to use this plugin? =
+No. InstaWP Connect works on WordPress sites hosted anywhere. The staging copy is created in your InstaWP account.
+
+= Can I move my live site to InstaWP hosting? =
+Yes. Migrating an existing site into InstaWP is free. [See hosting plans](https://instawp.com/hosting/?utm_source=wordpress-org&utm_medium=directory&utm_campaign=owned-profiles-descriptor&utm_content=instawp-connect-faq).
+
 = How can I report security issues? =
 You can report security bugs through the Patchstack Vulnerability Disclosure Program. The Patchstack team helps validate, triage, and handle any security vulnerabilities. [Report a security vulnerability](https://patchstack.com/database/vdp/instawp-connect).
 
 == Changelog ==
+
+= 0.1.4.7 - 09 December 2026 =
+- Security: Connecting a site from the InstaWP dashboard now uses a short-lived, single-use code.
+- Security: Debug logging now writes to a private log file.
+- Tested: WordPress 7.2.
 
 = 0.1.4.6 - 25 November 2026 =
 - Added: Choose from your InstaWP dashboard who can see and use InstaWP Connect on each site: every administrator, only selected users, or everyone except selected users. New admins follow your choice automatically.
