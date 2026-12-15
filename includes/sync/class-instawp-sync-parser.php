@@ -28,7 +28,9 @@ class InstaWP_Sync_Parser {
 	public static function get_media_from_content( $content ) {
 		//preg_match_all( '!(https?:)?//\S+\.(?:jpe?g|jpg|png|gif|webp|svg|mp4|pdf|doc|docx|xls|xlsx|csv|txt|rtf|html|zip|mp3|wma|mpg|flv|avi)!Ui', $content, $match );
 		preg_match_all(
-			'!(https?:\/\/[^\s",]+?\.(?:jpe?g|png|gif|webp|svg|mp4|pdf|docx?|xlsx?|csv|txt|rtf|html|zip|mp3|wma|mpg|flv|avi))!i',
+			// avif must come before avi, and the lookahead (written without "!", the delimiter) stops
+			// a shorter extension matching inside a longer one (".avif" captured as ".avi" left a stray "f" after replacement).
+			'!(https?:\/\/[^\s",]+?\.(?:jpe?g|png|gif|webp|avif|svg|mp4|pdf|docx?|xlsx?|csv|txt|rtf|html|zip|mp3|wma|mpg|flv|avi)(?=[^a-z0-9]|$))!i',
 			$content,
 			$match
 		);
@@ -45,7 +47,8 @@ class InstaWP_Sync_Parser {
 					if ( empty( $attachment_id ) ) {
 						continue;
 					}
-					$attachment_data     = self::generate_attachment_data( $attachment_id );;
+					// Full size, so the destination builds the attachment from the original file rather than the thumbnail.
+					$attachment_data     = self::generate_attachment_data( $attachment_id, 'full' );
                     $attachment_size     = self::get_image_size_name_from_url( $attachment_url );
 
 					$media[] = array_merge( $attachment_data, array(
@@ -1531,6 +1534,82 @@ class InstaWP_Sync_Parser {
 	public static function add_media_in_process_list( $media, &$processed_media_ids ) {
 		if ( ! empty( $media['post_id'] ) && ! empty( $media['url'] ) && ! in_array( $media['post_id'], $processed_media_ids ) ) {
 			$processed_media_ids[] = $media['post_id'];
+		}
+	}
+
+	/**
+	 * Remove the media of events the destination could not process from the processed media list.
+	 *
+	 * An id is recorded once its upload to the relay succeeds, but the relay copy is deleted on its
+	 * first download, so a recorded id would make every later push skip the upload even when the
+	 * destination never got the file. Dropping it lets the next push upload the media again.
+	 *
+	 * @param int   $dest_connect_id Destination connect id.
+	 * @param array $event_ids       Event ids the destination left pending with failed_process_attachment.
+	 *
+	 * @return void
+	 */
+	public static function remove_failed_events_media_from_process_list( $dest_connect_id, $event_ids ) {
+		global $wpdb;
+
+		$event_ids = array_filter( array_map( 'intval', (array) $event_ids ) );
+		if ( empty( $dest_connect_id ) || empty( $event_ids ) ) {
+			return;
+		}
+
+		$all_processed_ids = get_option( 'iwp_sync_processed_media_ids' );
+		if ( empty( $all_processed_ids[ $dest_connect_id ] ) || ! is_array( $all_processed_ids[ $dest_connect_id ] ) ) {
+			return;
+		}
+
+		$placeholders = implode( ',', array_fill( 0, count( $event_ids ), '%d' ) );
+		$details      = $wpdb->get_col(
+			$wpdb->prepare( 'SELECT details FROM ' . INSTAWP_DB_TABLE_EVENTS . " WHERE id IN ($placeholders)", $event_ids ) // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		);
+
+		$media_ids = array();
+		foreach ( (array) $details as $detail ) {
+			self::collect_media_post_ids( json_decode( $detail, true ), $media_ids );
+		}
+
+		$processed_ids = $all_processed_ids[ $dest_connect_id ];
+		$remaining_ids = array_values( array_diff( $processed_ids, array_keys( $media_ids ) ) );
+		if ( count( $remaining_ids ) === count( $processed_ids ) ) {
+			return;
+		}
+
+		// Written here, get_set_processed_attachments() only saves a non-empty list.
+		$all_processed_ids[ $dest_connect_id ] = $remaining_ids;
+		update_option( 'iwp_sync_processed_media_ids', $all_processed_ids );
+	}
+
+	/**
+	 * Collect the attachment post ids of the media keys process_attachments() uploads.
+	 *
+	 * @param mixed $array_data Event details.
+	 * @param array $media_ids  Collected ids, keyed by id.
+	 *
+	 * @return void
+	 */
+	private static function collect_media_post_ids( $array_data, &$media_ids ) {
+		if ( empty( $array_data ) || ! is_array( $array_data ) ) {
+			return;
+		}
+
+		foreach ( $array_data as $key => $value ) {
+			if ( in_array( $key, array( 'attachment', 'featured_image' ), true ) ) {
+				if ( ! empty( $value['post_id'] ) ) {
+					$media_ids[ intval( $value['post_id'] ) ] = true;
+				}
+			} elseif ( in_array( $key, array( 'media', 'product_gallery' ), true ) ) {
+				foreach ( (array) $value as $item ) {
+					if ( ! empty( $item['post_id'] ) ) {
+						$media_ids[ intval( $item['post_id'] ) ] = true;
+					}
+				}
+			} elseif ( is_array( $value ) ) {
+				self::collect_media_post_ids( $value, $media_ids );
+			}
 		}
 	}
 
