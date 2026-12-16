@@ -536,6 +536,9 @@ class InstaWP_Sync_Ajax {
 				InstaWP_Sync_Helpers::failed_direct_process_media_events(
 					$failed_process_attachment
 				);
+
+				// Let the next push upload the media of these events again.
+				InstaWP_Sync_Parser::remove_failed_events_media_from_process_list( $connect_id, $failed_process_attachment['add'] );
 			} else {
 				Helper::add_error_log(
 					array(

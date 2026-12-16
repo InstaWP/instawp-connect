@@ -87,6 +87,14 @@ file to sit inside the uploads directory, and it only serves the extensions in i
 4. Sync processes events and pushes/pulls changes
 5. Media files downloaded as needed
 
+## Media in post content
+
+- `InstaWP_Sync_Parser::get_media_from_content()` finds media URLs of the source site in post content (or unslashed Elementor data). The extension must be followed by a character that is not a letter or digit, or by the end of the content, so a shorter extension never matches inside a longer one (`.avif` is not captured as `.avi`). Each match is rewritten on the destination with a plain string replace, so a truncated match would leave the rest of the extension behind (`photo.aviff`).
+- A content media entry carries the **full-size** attachment (`path`, `basename`), so a destination that has to create the attachment names it after the original file rather than the 150x150 thumbnail. `size` is still the size used in the content and decides which destination URL replaces it.
+- The media list is built when the event is **recorded** and stored in the event's `details`, not when it is pushed. Events recorded before a parser change keep the old list, so re-save the post on the source to record a fresh event.
+- The source's `sync/download-media` endpoint serves `avif` as well. Both sides still rely on WordPress knowing the type (`wp_check_filetype()`), which for AVIF means WordPress 6.5 or later.
+- Upload mode records each attachment it uploaded to the relay in `iwp_sync_processed_media_ids` (per destination) and skips it on later pushes. The relay copy is deleted on its first download, so when the destination reports an event as pending with `failed_process_attachment`, the source removes all of that event's media ids from the list and the next push uploads them again (the destination reuses any it already has by reference id, so nothing is duplicated).
+
 ## What the receiver accepts
 
 Events arrive from another connected site through the platform. The receiver applies them only within these rules:

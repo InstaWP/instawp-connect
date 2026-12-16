@@ -4,7 +4,7 @@ Tags: clone, migrate, staging, backup, restore
 Requires at least: 5.6
 Tested up to: 7.2
 Requires PHP: 7.0
-Stable tag: 0.1.4.7
+Stable tag: 0.1.4.8
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.en.html
 
@@ -107,6 +107,13 @@ Yes. Migrating an existing site into InstaWP is free. [See hosting plans](https:
 You can report security bugs through the Patchstack Vulnerability Disclosure Program. The Patchstack team helps validate, triage, and handle any security vulnerabilities. [Report a security vulnerability](https://patchstack.com/database/vdp/instawp-connect).
 
 == Changelog ==
+
+= 0.1.4.8 - 16 December 2026 =
+- Security: A magic login link from the InstaWP dashboard now logs in only the user it was created for.
+- Fixed: Two-way sync no longer breaks AVIF images in post content. Image links on the destination ended in ".aviff" (or ".pngf") and returned a 404.
+- Fixed: Two-way sync can now copy AVIF files from the source site.
+- Fixed: Two-way sync creates images found in post content from the full-size file, not the thumbnail.
+- Fixed: Two-way sync uploads a media file again on the next push if the destination failed to process it, instead of skipping it on every later push.
 
 = 0.1.4.7 - 09 December 2026 =
 - Security: Connecting a site from the InstaWP dashboard now uses a short-lived, single-use code.

@@ -254,13 +254,21 @@ if ( ! class_exists( 'InstaWP_Hooks' ) ) {
 			}
 
 			$instawp_login_code = Option::get_option( 'instawp_login_code', array() );
-			$saved_login_code   = Helper::get_args_option( 'code', $instawp_login_code );
+			$saved_code_hash    = Helper::get_args_option( 'code_hash', $instawp_login_code );
+			$saved_user_id      = absint( Helper::get_args_option( 'user_id', $instawp_login_code ) );
 			$saved_updated_at   = Helper::get_args_option( 'updated_at', $instawp_login_code );
+			$login_user         = $saved_user_id ? get_user_by( 'id', $saved_user_id ) : false;
 			$redirect           = wp_login_url();
 
-			if ( $saved_login_code && $saved_updated_at && ( time() - intval( $saved_updated_at ) <= 30 ) && $saved_login_code === $login_code && username_exists( $login_username ) ) {
-				$redirect   = ! empty( $redirect_path ) ? home_url( rawurldecode( $redirect_path ) ) : admin_url();
-				$login_user = get_user_by( 'login', $login_username );
+			// Log in only the user the code was issued for: the code must match, be fresh, and the
+			// username in the link must be that user's own login.
+			if (
+				! empty( $saved_code_hash ) && is_string( $saved_code_hash )
+				&& $saved_updated_at && ( time() - intval( $saved_updated_at ) <= 30 )
+				&& is_string( $login_code ) && hash_equals( $saved_code_hash, hash( 'sha256', $login_code ) )
+				&& $login_user instanceof WP_User && $login_user->user_login === $login_username
+			) {
+				$redirect = ! empty( $redirect_path ) ? home_url( rawurldecode( $redirect_path ) ) : admin_url();
 
 				wp_set_current_user( $login_user->ID, $login_user->user_login );
 				wp_set_auth_cookie( $login_user->ID );
