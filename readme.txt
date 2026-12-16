@@ -108,7 +108,8 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 
 == Changelog ==
 
-= 0.1.4.8 - 15 December 2026 =
+= 0.1.4.8 - 16 December 2026 =
+- Security: A magic login link from the InstaWP dashboard now logs in only the user it was created for.
 - Fixed: Two-way sync no longer breaks AVIF images in post content. Image links on the destination ended in ".aviff" (or ".pngf") and returned a 404.
 - Fixed: Two-way sync can now copy AVIF files from the source site.
 - Fixed: Two-way sync creates images found in post content from the full-size file, not the thumbnail.

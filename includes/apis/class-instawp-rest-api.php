@@ -622,6 +622,12 @@ class InstaWP_Rest_Api {
 
 		$username_to_login = Helper::get_args_option( 'username', $login_userinfo );
 		$response_message  = Helper::get_args_option( 'message', $login_userinfo );
+		$user_to_login     = get_user_by( 'login', $username_to_login );
+
+		if ( ! $user_to_login instanceof WP_User ) {
+			return $this->throw_error( new WP_Error( 'login_user_not_found', esc_html__( 'No login information found.', 'instawp-connect' ) ) );
+		}
+
 		$uuid_code         = wp_generate_uuid4();
 		$login_code        = str_shuffle( $uuid_code . $uuid_code );
 		$args              = array(
@@ -634,10 +640,12 @@ class InstaWP_Rest_Api {
 		}
 		$auto_login_url = add_query_arg( $args, Helper::wp_site_url( '', true ) );
 
+		// The code is bound to the user it was issued for, and only its hash is stored.
 		Option::update_option(
 			'instawp_login_code',
 			array(
-				'code'       => $login_code,
+				'code_hash'  => hash( 'sha256', $login_code ),
+				'user_id'    => $user_to_login->ID,
 				'updated_at' => time(),
 			)
 		);
